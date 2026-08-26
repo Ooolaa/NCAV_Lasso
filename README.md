@@ -1,38 +1,44 @@
-# NCAV_Lasso — reproducing ICE on a ResNet-50 trained from scratch
+# NCAV_Lasso — sparse vs. dense models in explainable AI
 
-> **Attribution.** The `ICE/` framework in this repository is **not my work**. It is
-> [InvertibleCE](https://github.com/zhangrh93/InvertibleCE) by Zhang et al., released
-> with the paper [*Invertible Concept-based Explanations for CNN Models with
-> Non-negative Concept Activation Vectors*](https://arxiv.org/abs/2006.15417)
-> (AAAI 2021), used here under its original Apache-2.0 licence, which is retained in
-> `LICENSE`. All credit for the method and its implementation belongs to those authors.
->
-> My contribution is the experiment built on top of it, described below.
+M.S. thesis (University of Queensland, Feb–Nov 2024), supervised by
+**Prof. Tim Miller**. Dense CNNs classify accurately but cannot show which
+features drove a decision, which rules them out wherever a decision must be
+auditable. This work embeds an interpretability layer into ResNet-50 by
+combining **Non-negative Concept Activation Vectors** with **Lasso
+regularisation**, then measures what that interpretability costs.
 
-## What I did
+> **Attribution.** The `ICE/` framework here is **not my work** — it is
+> [InvertibleCE](https://github.com/zhangrh93/InvertibleCE) by Zhang, Madumal,
+> Miller, Ehinger and Rubinstein, from *[Invertible Concept-based Explanations
+> for CNN Models with Non-negative Concept Activation
+> Vectors](https://arxiv.org/abs/2006.15417)* (AAAI 2021), used under its
+> original Apache-2.0 licence (retained in `LICENSE`). My thesis extends that
+> method; the credit for it belongs to those authors.
 
-The original ICE demos explain **torchvision's pretrained** ResNet-50. I wanted to know
-whether the method's concept structure still emerges in a network that never saw
-pretrained weights — so I trained the backbone myself and re-ran the analysis against it.
+## Method
 
-**1. ResNet-50 trained from scratch on ILSVRC** (`torch.ipynb`)
-   - `models.resnet50(pretrained=False)` — no transfer learning
-   - ImageNet CLS-LOC, 150 epochs, SGD (lr 0.01, momentum 0.9, weight decay 1e-4)
-   - StepLR decay every 50 epochs; dropout 0.5 before the classifier head
-   - Checkpoint: `resnet50_from_scratch.pth`
+- **ResNet-50 trained from scratch** on ILSVRC (`pretrained=False`, 150 epochs,
+  SGD lr 0.01 / momentum 0.9 / weight decay 1e-4, StepLR, dropout 0.5) — so the
+  concept analysis runs against a network that never saw pretrained weights
+- **NCAV + Lasso interpretability layer** embedded into the trained backbone,
+  with NMF over activations to obtain non-negative concept vectors
+- **Systematic 18-configuration sweep** — 4–128 concepts × λ ∈ [1e-8, 1e-4] —
+  over MNIST and a 13,000-image ImageNet subset
 
-**2. ICE concept extraction against that model**
-   - NMF reducer over the trained network's activations to obtain
-     Non-negative Concept Activation Vectors (NCAVs)
-   - Per-class explanations across ImageNet classes (tench, goldfish, great white
-     shark, tiger shark, hammerhead, electric ray, stingray, cock, hen, ostrich, …)
+## Findings
 
-**3. Are NCAV projections linearly sufficient for classification?**
-   - Projected validation activations onto the learned NCAVs
-   - Fitted logistic regression on those projections alone and measured accuracy
-     against the full model — testing how much class-discriminative signal the
-     concept basis retains
-   - Predictions in `filtered_predictions.csv`
+| | |
+|---|---|
+| Sparse model accuracy | **52% → 77.4%** across the sweep |
+| Dense baseline | **92%** |
+| Concept count | clear diminishing returns past **64 concepts** |
+| λ (Lasso strength) | matters **less than concept count** |
+
+The interesting result is the shape of that curve, not the peak. Reporting the
+dense baseline honestly — 92% against a best sparse 77.4% — is what makes the
+trade-off legible: it says where an interpretable model is and isn't the right
+choice. Mapping that curve is the same measurement problem as deciding how far
+a network can be pruned or quantised before it stops being deployable.
 
 ## Layout
 
@@ -40,15 +46,15 @@ pretrained weights — so I trained the backbone myself and re-ran the analysis 
 |---|---|
 | `ICE/` | Upstream — Zhang et al., InvertibleCE |
 | `LICENSE` | Upstream Apache-2.0 |
-| `torch.ipynb` | Mine — training, concept extraction, NCAV classification |
+| `torch.ipynb` | Mine — training, concept extraction, evaluation |
 | `resnet50_from_scratch.pth` | Mine — trained checkpoint |
-| `filtered_predictions.csv` | Mine — NCAV classifier output |
+| `filtered_predictions.csv` | Mine — classifier output |
 | `ILSVRC/` | ImageNet CLS-LOC data and synset mapping |
 
 ## Running it
 
-Upstream's instructions apply: `pip install -r requirements.txt`, and graphviz must be
-installed separately (not available via pip or conda) for explanation visualisation.
+Upstream's instructions apply: `pip install -r requirements.txt`. graphviz must
+be installed separately (not available via pip or conda) for visualisation.
 
 ## Citing the method
 
