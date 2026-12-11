@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the thesis, and the method it extends (Zhang et al., AAAI 2021)."
+title: "NCAV_Lasso: sparse vs. dense models in explainable AI"
+authors:
+  - family-names: Chen
+    given-names: Jyong-Jia
+repository-code: "https://github.com/Ooolaa/NCAV_Lasso"
+license: Apache-2.0
+preferred-citation:
+  type: thesis
+  thesis-type: "Master's thesis"
+  title: "Comparative Analysis of Sparse and Dense Models in Explainable AI for Image Processing"
+  authors:
+    - family-names: Chen
+      given-names: Jyong-Jia
+  institution:
+    name: "University of Queensland"
+  year: 2024
+references:
+  - type: conference-paper
+    title: "Invertible Concept-based Explanations for CNN Models with Non-negative Concept Activation Vectors"
+    authors:
+      - family-names: Zhang
+        given-names: Ruihan
+      - family-names: Madumal
+        given-names: Prashan
+      - family-names: Miller
+        given-names: Tim
+      - family-names: Ehinger
+        given-names: Krista A.
+      - family-names: Rubinstein
+        given-names: Benjamin I. P.
+    collection-title: "Proceedings of the AAAI Conference on Artificial Intelligence"
+    year: 2021
+    url: "https://arxiv.org/abs/2006.15417"
