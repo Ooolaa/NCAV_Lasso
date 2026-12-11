@@ -1,5 +1,12 @@
 # NCAV_Lasso — sparse vs. dense models in explainable AI
 
+[![PyTorch](https://img.shields.io/badge/PyTorch-ResNet--50-EE4C2C?logo=pytorch&logoColor=white)](torch.ipynb)
+[![Thesis](https://img.shields.io/badge/M.S._thesis-University_of_Queensland_2024-51247A)](#citing)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
+![Six concepts the NCAV layer found for the tench class](docs/concepts-tench.png)
+<sub>Six concepts the interpretability layer found for the tench class (`n01440764`). Each strip shows the image regions that switch one concept on. From `torch.ipynb`.</sub>
+
 M.S. thesis (University of Queensland, Feb–Nov 2024), supervised by
 **Prof. Tim Miller**. Dense CNNs classify accurately but cannot show which
 features drove a decision, which rules them out wherever a decision must be
@@ -56,7 +63,11 @@ a network can be pruned or quantised before it stops being deployable.
 Upstream's instructions apply: `pip install -r requirements.txt`. graphviz must
 be installed separately (not available via pip or conda) for visualisation.
 
-## Citing the method
+<a id="citing"></a>
+## Citing
+
+GitHub's **Cite this repository** button gives the thesis citation (from
+[`CITATION.cff`](CITATION.cff)). Please cite the method it extends too:
 
 ```bibtex
 @inproceedings{zhang2021invertible,
